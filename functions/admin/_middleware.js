@@ -42,6 +42,8 @@ export async function authorize(context, path) {
   const username = await verify(token, env.SESSION_SECRET);
   if (!username) return redirect("/login.html?reason=invalid_token");
   if (!allowed.includes(username.toLowerCase())) return deny(username);
+  const restricted = path === "/admin/quan-tri" || path.startsWith("/admin/quan-tri/");
+  if (restricted && !users(env.ADMIN_USERS).includes(username.toLowerCase())) return deny(username);
   context.data.authorized = true;
   return context.next();
 }
