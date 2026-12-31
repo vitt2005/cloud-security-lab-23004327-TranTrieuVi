@@ -71,3 +71,7 @@ export function redirect(location, ...cookies) {
   for (const value of cookies) headers.append("Set-Cookie", value);
   return new Response(null, { status: 302, headers });
 }
+
+export function stateCookie(value = "") {
+  return "cf_lab_state=" + value + "; HttpOnly; Secure; SameSite=Lax; Path=/api/callback; Max-Age=" + (value ? 300 : 0);
+}
