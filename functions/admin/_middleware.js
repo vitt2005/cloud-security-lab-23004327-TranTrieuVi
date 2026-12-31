@@ -44,6 +44,11 @@ export async function authorize(context, path) {
   if (!allowed.includes(username.toLowerCase())) return deny(username);
   const restricted = path === "/admin/quan-tri" || path.startsWith("/admin/quan-tri/");
   if (restricted && !users(env.ADMIN_USERS).includes(username.toLowerCase())) return deny(username);
+  const required = (env.ALLOWED_COUNTRY || "").trim().toUpperCase();
+  const country = request.cf?.country;
+  if (!/^[A-Z]{2}$/.test(required) || !country || country === "XX" || country !== required) {
+    return deny();
+  }
   context.data.authorized = true;
   return context.next();
 }
