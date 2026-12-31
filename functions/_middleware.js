@@ -23,16 +23,36 @@ export function canonicalPath(raw) {
   return "/" + stack.join("/");
 }
 
-export function onRequest(context) {
+const securityHeaders = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Content-Security-Policy": "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data",
+  "Cache-Control": "no-store"
+};
+
+function protect(response) {
+  const result = new Response(response.body, response);
+  for (const [key, value] of Object.entries(securityHeaders)) result.headers.set(key, value);
+  return result;
+}
+
+export async function onRequest(context) {
   const raw = new URL(context.request.url).pathname;
   const path = canonicalPath(raw)?.toLowerCase();
-  if (!path) return new Response(null, { status: 400 });
+  if (!path) return protect(new Response(null, { status: 400 }));
   if (path === "/admin" || path.startsWith("/admin/")) {
-    return authorize(context, path);
+    try {
+      return protect(await authorize(context, path));
+    } catch {
+      return protect(new Response(null, { status: 500 }));
+    }
   }
   // Never forward an ambiguous public path to a different asset parser.
   if (raw.toLowerCase() !== path && raw.toLowerCase() !== path + "/") {
-    return new Response(null, { status: 400 });
+    return protect(new Response(null, { status: 400 }));
   }
   return context.next();
 }
