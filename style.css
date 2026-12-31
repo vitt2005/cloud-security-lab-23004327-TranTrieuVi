@@ -139,3 +139,24 @@ tbody tr:hover {
         padding: 18px;
     }
 }
+
+footer { text-align: center; padding: 22px; color: #334d68; font-size: .96rem; }
+.portal {
+    display: grid; min-height: 100svh; padding: 1rem; align-content: center;
+    background: linear-gradient(154deg, #dcebf9, #f4f8fa 54%, #ddf3ef);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+.panel {
+    width: min(100%, 39rem); margin: auto; background: white;
+    border-radius: 1rem; padding: clamp(1.5rem, 6vw, 3.4rem);
+    border-top: 6px solid #087b71; box-shadow: 0 12px 45px #0a335214;
+}
+.panel h1 { color: #0b3457; font-size: clamp(1.6rem, 5vw, 2.25rem); line-height: 1.2; margin-bottom: 1rem; }
+.panel p { margin-bottom: 1.3rem; overflow-wrap: anywhere; }
+.kicker { font-size: .78rem; font-weight: 700; letter-spacing: .08em; color: #07685f; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+a { color: #164e76; text-underline-offset: .25em; }
+.button { display: inline-block; padding: .7rem 1.2rem; background: #0b426e; color: white; text-decoration: none; border-radius: .45rem; font-weight: 600; }
+.button:hover { background: #07685f; }
+a:focus-visible { outline: 3px solid #b35e00; outline-offset: .3rem; }
+#message { color: #864012; }
