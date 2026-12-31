@@ -28,7 +28,12 @@ function deny(username = "") {
   return new Response(page, { status: 403, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
-export async function onRequest(context) {
+export function onRequest(context) {
+  if (context.data.authorized) return context.next();
+  return authorize(context, new URL(context.request.url).pathname.toLowerCase());
+}
+
+export async function authorize(context, path) {
   const { request, env } = context;
   const allowed = users(env.ALLOWED_USERS);
   if (!env.SESSION_SECRET || env.SESSION_SECRET.trim().length < 32 || !allowed.length) return deny();
@@ -37,5 +42,6 @@ export async function onRequest(context) {
   const username = await verify(token, env.SESSION_SECRET);
   if (!username) return redirect("/login.html?reason=invalid_token");
   if (!allowed.includes(username.toLowerCase())) return deny(username);
+  context.data.authorized = true;
   return context.next();
 }
